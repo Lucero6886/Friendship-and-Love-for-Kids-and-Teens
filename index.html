@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Speaking Adventure: Friends & Love</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Bubblegum+Sans&display=swap');
+
+        :root {
+            --primary: #FF6B6B; /* Soft Coral */
+            --secondary: #4D96FF; /* Sky Blue */
+            --highlight: #FFD93D; /* Sun Yellow */
+            --bg: #F0F9FF;
+            --card-bg: #FFFFFF;
+            --text: #2D3436;
+            --success: #6BCB77;
+            --purple: #A29BFE;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 50px;
+            font-size: 1.35rem; /* Font size lớn dễ đọc */
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 8px solid var(--secondary);
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        h1 { font-family: 'Bubblegum Sans', cursive; font-size: 4.8rem; color: var(--primary); margin: 0; filter: drop-shadow(2px 4px 0px rgba(0,0,0,0.1)); }
+        .subtitle { font-size: 1.8rem; color: var(--secondary); font-weight: 800; letter-spacing: 1px; }
+
+        /* Progress Bar */
+        .progress-nav { position: sticky; top: 0; background: white; z-index: 100; padding: 12px 0; border-bottom: 2px solid #E2E8F0; }
+        .progress-bar-bg { width: 85%; height: 16px; background: #eee; margin: 0 auto; border-radius: 20px; overflow: hidden; border: 2px solid #ddd; }
+        #progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--success), #4cd137); }
+
+        /* Section Cards */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 40px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 12px 0px #E2E8F0;
+            border: 3px solid #E2E8F0;
+        }
+
+        .section-title {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 3.2rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        /* Buttons */
+        .btn-action {
+            background: #F8FAFC;
+            border: 3px solid var(--secondary);
+            color: var(--secondary);
+            padding: 18px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 800;
+            width: 100%;
+            text-align: left;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+        }
+        .btn-action:hover { background: var(--secondary); color: white; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(77, 150, 255, 0.3); }
+
+        .hidden-box { display: none; padding: 25px; background: #FFF9E6; border-radius: 25px; margin-top: 15px; border: 3px dashed var(--highlight); color: #744210; animation: bounceIn 0.5s; }
+
+        /* Vocabulary Cards */
+        .vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .vocab-card {
+            background: white; border: 4px solid #F1F5F9; border-radius: 35px; padding: 30px;
+            text-align: center; cursor: pointer; position: relative; overflow: hidden;
+        }
+        .vocab-card:hover { border-color: var(--primary); background: #FFF5F5; transform: scale(1.03); }
+        .word { font-family: 'Bubblegum Sans', cursive; font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        .ipa { color: #A0AEC0; font-size: 1.1rem; font-weight: 600; font-family: monospace; }
+
+        /* Review Game - New Animated Style */
+        .game-area { display: flex; flex-direction: column; gap: 20px; }
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .game-item {
+            background: white; border: 3px solid #cbd5e1; border-radius: 20px; padding: 20px;
+            text-align: center; cursor: pointer; font-weight: 800; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; min-height: 80px;
+        }
+        .game-item.selected { border-color: var(--secondary); background: #e0f2fe; transform: scale(1.05); }
+        .game-item.matched { background: var(--success); color: white; border-color: #22c55e; visibility: hidden; opacity: 0; }
+        .game-item.wrong { background: #fee2e2; border-color: var(--primary); animation: shake 0.4s; }
+
+        /* Fluency Starters */
+        .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .flash-card {
+            min-height: 150px; background: white; border: 4px solid var(--secondary);
+            border-radius: 30px; display: flex; align-items: center; justify-content: center;
+            text-align: center; font-weight: 800; padding: 25px; cursor: pointer;
+            box-shadow: 0 6px 0px var(--secondary);
+        }
+        .flash-card.active { background: var(--secondary); color: white; transform: translateY(6px); box-shadow: none; }
+
+        /* Animations */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Reflection */
+        .tracker-list { list-style: none; padding: 0; }
+        .tracker-item { 
+            display: flex; align-items: center; gap: 20px; margin-bottom: 15px; 
+            padding: 15px 25px; background: #F8FAFC; border-radius: 20px; border: 2px solid #E2E8F0;
+        }
+        input[type="checkbox"] { width: 30px; height: 30px; accent-color: var(--success); cursor: pointer; }
+
+        footer { text-align: center; padding: 80px 20px; background: #2D3436; color: white; margin-top: 50px; border-radius: 60px 60px 0 0; }
+        .footer-mascot { font-size: 4rem; margin-bottom: 20px; }
+
+        @media (max-width: 600px) { h1 { font-size: 3.5rem; } .game-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="progress-nav">
+    <div class="progress-bar-bg"><div id="progress-fill"></div></div>
+    <p style="text-align:center; font-size: 0.9rem; font-weight: 900; margin: 8px 0; color: var(--secondary);">LEVEL UP PROGRESS: <span id="progress-text">0</span>%</p>
+</div>
+
+<header>
+    <div class="container">
+        <h1>Best Friends! 🌈</h1>
+        <p class="subtitle">A Magical Speaking Journey</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- MISSION CARD -->
+    <section class="section-card" style="border-left: 15px solid var(--success); background: #f0fff4;">
+        <h3 style="font-family: 'Bubblegum Sans'; font-size: 2.5rem; color: #2f855a; margin-top: 0;">Today's Hero Mission: 🏆</h3>
+        <ul style="font-weight: 800; color: #276749; line-height: 2;">
+            <li>✨ Unlock 10 "Super Words" for friendship.</li>
+            <li>🎤 Share your "Best Friend Story" for 1 minute.</li>
+            <li>🎮 Win the "Magic Matcher" challenge!</li>
+        </ul>
+    </section>
+
+    <!-- 1. WARM-UP -->
+    <section id="warmup">
+        <div class="section-title">1. Let's Wake Up! 🎈</div>
+        <div class="section-card">
+            <div class="q-wrap">
+                <p style="font-weight: 800;">1. Who is your best friend? What is their secret superpower? 🦸‍♂️</p>
+                <button class="btn-action" onclick="toggle('w1')">Peek at an idea! <span>👀</span></button>
+                <div id="w1" class="hidden-box">"My best friend is Ben. His superpower is making the best paper planes in the world!"</div>
+            </div>
+
+            <div class="q-wrap" style="margin-top:30px;">
+                <p style="font-weight: 800;">2. If you could build a robot friend, what would it look like? 🤖</p>
+                <button class="btn-action" onclick="toggle('w2')">Peek at an idea! <span>👀</span></button>
+                <div id="w2" class="hidden-box">"My robot friend would be pink and fuzzy, and it would help me clean my room!"</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. VOCABULARY -->
+    <section id="vocab">
+        <div class="section-title">2. Super Words 💎</div>
+        <p style="margin-bottom: 25px; font-weight: 600; color: #64748B;">Tap the cards to reveal the meaning!</p>
+        <div class="vocab-grid">
+            <div class="vocab-card" onclick="toggle('v1')">
+                <div class="word">Share</div>
+                <div class="ipa">/ʃer/</div>
+                <div id="v1" class="hidden-box" style="display:none; border:none; background:transparent; padding:0; margin-top:10px;">
+                    <p style="font-weight: 800; font-size: 1.4rem;">Give some to others 🍕</p>
+                    <p style="font-style: italic;">"I share my cake with you!"</p>
+                </div>
+            </div>
+            <div class="vocab-card" onclick="toggle('v2')">
+                <div class="word">Honest</div>
+                <div class="ipa">/ˈɑːnɪst/</div>
+                <div id="v2" class="hidden-box" style="display:none; border:none; background:transparent; padding:0; margin-top:10px;">
+                    <p style="font-weight: 800; font-size: 1.4rem;">Always tell the truth 😇</p>
+                    <p style="font-style: italic;">"Be honest about the broken vase."</p>
+                </div>
+            </div>
+            <div class="vocab-card" onclick="toggle('v3')">
+                <div class="word">Together</div>
+                <div class="ipa">/təˈɡeðər/</div>
+                <div id="v3" class="hidden-box" style="display:none; border:none; background:transparent; padding:0; margin-top:10px;">
+                    <p style="font-weight: 800; font-size: 1.4rem;">With each other 🤝</p>
+                    <p style="font-style: italic;">"We play soccer together!"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SPEAKING -->
+    <section id="speaking">
+        <div class="section-title">3. Speaking Lab 🗣️</div>
+        
+        <div class="section-card q-box">
+            <span class="badge easy">Level 1: Happy Talk</span>
+            <p style="font-size: 1.8rem; font-weight: 800; margin: 15px 0;">Who is in your family? Tell me something you love about them!</p>
+            <button class="btn-action" onclick="toggle('ib1')">Idea Bank <span>💡</span></button>
+            <div id="ib1" class="hidden-box">• My mom cooks yummy pizza.<br>• My dad is very funny.<br>• My sister shares her stickers.</div>
+            <button class="btn-action" style="border-color: var(--success); color: var(--success);" onclick="toggle('sa1')">Speak like a Pro <span>🎙️</span></button>
+            <div id="sa1" class="hidden-box">"In my family, there are 4 people. I love my mom because she always reads me bedtime stories!"</div>
+        </div>
+
+        <div class="section-card q-box" style="border-left-color: var(--purple);">
+            <span class="badge opinion" style="background:#E0D7FF; color:#5E35B1;">Level 2: Brain Power</span>
+            <p style="font-size: 1.8rem; font-weight: 800; margin: 15px 0;">Should friends always tell the truth, even if it's a bit sad?</p>
+            <button class="btn-action" onclick="toggle('ib2')">Idea Bank <span>💡</span></button>
+            <div id="ib2" class="hidden-box">• Yes, because honesty is important.<br>• No, because we don't want to hurt feelings.<br>• Only tell the truth for important things.</div>
+            <button class="btn-action" style="border-color: var(--success); color: var(--success);" onclick="toggle('sa2')">Speak like a Pro <span>🎙️</span></button>
+            <div id="sa2" class="hidden-box">"I think friends should be honest. If I have a stain on my shirt, I want my friend to tell me so I can fix it!"</div>
+        </div>
+    </section>
+
+    <!-- 6. QUICK GAME - THE MAGIC MATCHER -->
+    <section id="review">
+        <div class="section-title">4. Magic Matcher Game! 🪄</div>
+        <div class="section-card" id="game-container">
+            <p style="text-align: center; font-weight: 800; color: var(--secondary);">Click a WORD, then find its MAGIC POWER!</p>
+            
+            <div class="game-grid">
+                <!-- Words -->
+                <div class="game-item" onclick="selectGameItem(this, 'word', 'share')">SHARE</div>
+                <div class="game-item" onclick="selectGameItem(this, 'word', 'honest')">HONEST</div>
+                <div class="game-item" onclick="selectGameItem(this, 'word', 'together')">TOGETHER</div>
+                <div class="game-item" onclick="selectGameItem(this, 'word', 'kind')">KIND</div>
+                
+                <!-- Meanings (Scrambled) -->
+                <div class="game-item" style="background:#fefce8;" onclick="selectGameItem(this, 'mean', 'together')">With each other 👫</div>
+                <div class="game-item" style="background:#fefce8;" onclick="selectGameItem(this, 'mean', 'kind')">Being nice & helpful 💖</div>
+                <div class="game-item" style="background:#fefce8;" onclick="selectGameItem(this, 'mean', 'share')">Give some to others 🍕</div>
+                <div class="game-item" style="background:#fefce8;" onclick="selectGameItem(this, 'mean', 'honest')">Tell the truth 😇</div>
+            </div>
+            
+            <div id="game-feedback" style="text-align:center; margin-top:20px; font-weight:900; font-size:1.5rem; min-height:40px; color: var(--success);"></div>
+        </div>
+    </section>
+
+    <!-- 7. FLUENCY BUILDER -->
+    <section id="fluency">
+        <div class="section-title">5. Super Starters! ⚡</div>
+        <p style="margin-bottom: 20px; font-weight: 600; color: #64748B;">Tap to finish the sentence and show your skills!</p>
+        <div class="flash-grid">
+            <div class="flash-card" onclick="complete(this, 'I usually share my favorite snacks with my best friend.')">I usually...</div>
+            <div class="flash-card" onclick="complete(this, 'In my opinion, friends should always be kind.')">In my opinion...</div>
+            <div class="flash-card" onclick="complete(this, 'One reason I love my family is their big hugs!')">One reason is...</div>
+            <div class="flash-card" onclick="complete(this, 'For example, we help each other with homework.')">For example...</div>
+        </div>
+    </section>
+
+    <!-- 9. REFLECTION -->
+    <section id="reflection">
+        <div class="section-title">6. Hero Checklist 🏅</div>
+        <div class="section-card">
+            <ul class="tracker-list">
+                <li class="tracker-item"><input type="checkbox" onclick="updateBar()"> I spoke for 1 minute in English!</li>
+                <li class="tracker-item"><input type="checkbox" onclick="updateBar()"> I matched all the magic words.</li>
+                <li class="tracker-item"><input type="checkbox" onclick="updateBar()"> I shared my ideas with the class.</li>
+                <li class="tracker-item"><input type="checkbox" onclick="updateBar()"> I learned how to talk about my family.</li>
+            </ul>
+            <p id="victory-msg" style="text-align:center; font-weight:900; color:var(--primary); display:none; font-size:2rem; animation: bounceIn 0.5s;">YOU ARE AN ENGLISH HERO! 🌟</p>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <div class="footer-mascot">🦁</div>
+    <p style="font-size: 1.8rem; font-family: 'Bubblegum Sans';">Awesome Work, Little Designer!</p>
+    <p>See you in the next Speaking Adventure!</p>
+</footer>
+
+<script>
+    function toggle(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function complete(el, fullText) {
+        if (!el.dataset.short) el.dataset.short = el.innerText;
+        if (el.innerText === el.dataset.short) {
+            el.innerText = fullText;
+            el.classList.add('active');
+        } else {
+            el.innerText = el.dataset.short;
+            el.classList.remove('active');
+        }
+    }
+
+    // New Game Logic
+    let selectedItem = null;
+    let matchesCount = 0;
+
+    function selectGameItem(el, type, value) {
+        if (el.classList.contains('matched')) return;
+
+        if (!selectedItem) {
+            selectedItem = { el, type, value };
+            el.classList.add('selected');
+        } else {
+            if (selectedItem.el === el) {
+                el.classList.remove('selected');
+                selectedItem = null;
+                return;
+            }
+
+            if (selectedItem.type !== type && selectedItem.value === value) {
+                // Correct Match
+                el.classList.add('matched');
+                selectedItem.el.classList.add('matched');
+                document.getElementById('game-feedback').innerText = "✨ MAGIC MATCH! ✨";
+                matchesCount++;
+                if(matchesCount === 4) {
+                    document.getElementById('game-feedback').innerText = "🏆 WINNER! YOU ARE AMAZING!";
+                }
+            } else {
+                // Wrong Match
+                el.classList.add('wrong');
+                selectedItem.el.classList.add('wrong');
+                document.getElementById('game-feedback').innerText = "❌ Try again, Hero!";
+                setTimeout(() => {
+                    el.classList.remove('wrong', 'selected');
+                    selectedItem.el.classList.remove('wrong', 'selected');
+                }, 500);
+            }
+            selectedItem = null;
+            document.querySelectorAll('.game-item').forEach(i => i.classList.remove('selected'));
+        }
+    }
+
+    function updateBar() {
+        const total = document.querySelectorAll('input[type="checkbox"]').length;
+        const checked = document.querySelectorAll('input[type="checkbox"]:checked').length;
+        const percent = Math.round((checked / total) * 100);
+        
+        document.getElementById('progress-fill').style.width = percent + "%";
+        document.getElementById('progress-text').innerText = percent;
+
+        if (percent === 100) {
+            document.getElementById('victory-msg').style.display = 'block';
+        } else {
+            document.getElementById('victory-msg').style.display = 'none';
+        }
+    }
+
+    // Scroll effect for progress
+    window.onscroll = function() {
+        if (document.querySelectorAll('input[type="checkbox"]:checked').length === 0) {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-fill").style.width = scrolled + "%";
+            document.getElementById('progress-text').innerText = Math.round(scrolled);
+        }
+    };
+</script>
+
+</body>
+</html>
